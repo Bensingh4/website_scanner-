@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scan Report</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f0f2f5;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+        }
+        .container { max-width: 900px; margin: auto; }
+        .header {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+        .header h1 { margin: 0; font-size: 24px; color: #1c1e21; }
+        .header p { margin: 5px 0 0; color: #606770; word-break: break-all; }
+        .risk-summary {
+            text-align: center;
+            padding: 25px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            color: white;
+        }
+        .risk-summary h2 { margin: 0 0 5px 0; font-size: 28px; }
+        .risk-summary p { margin: 0; opacity: 0.9; }
+        .card-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .card { background: white; padding: 25px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .card h2 {
+            margin-top: 0;
+            font-size: 18px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        .result-item {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 20px;
+            font-size: 15px;
+        }
+        .result-item svg {
+            width: 20px;
+            height: 20px;
+            margin-right: 12px;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+        .result-content strong { display: block; }
+        .result-content small { color: #606770; }
+        .status-ok { color: #28a745; }
+        .status-missing, .status-failed { color: #dc3545; }
+        .status-warning { color: #ffc107; }
+        .risk-ok { background: linear-gradient(45deg, #28a745, #218838); }
+        .risk-failed { background: linear-gradient(45deg, #dc3545, #c82333); }
+        .risk-warning { background: linear-gradient(45deg, #ffc107, #e0a800); }
+        .footer-link { display: block; text-align: center; margin-top: 30px; color: #007bff; text-decoration: none; font-weight: bold; }
+        .footer-link:hover { text-decoration: underline; }
+        @media (max-width: 768px) { .card-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Security Scan Report</h1>
+            <p>Analysis of: <strong>{{ url }}</strong></p>
+        </div>
+
+        {% if results.error %}
+            <div class="risk-summary risk-warning">
+                <h2>Scan Error</h2>
+                <p>{{ results.error }}</p>
+            </div>
+        {% else %}
+            <div class="risk-summary risk-{{ results.risk_level.class }}">
+                <h2>{{ results.risk_level.level }}</h2>
+                <p>{{ results.risk_level.description }}</p>
+            </div>
+
+            <div class="card-grid">
+                <div class="card">
+                    <h2>Connection Security</h2>
+                    <div class="result-item">
+                        <svg class="{{ 'status-ok' if results.status_code == 200 else 'status-failed' }}" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
+                        <div class="result-content">
+                            <strong>Website Online</strong>
+                            <small>The server responded successfully (Status Code: {{ results.status_code }}).</small>
+                        </div>
+                    </div>
+                    <div class="result-item">
+                         <svg class="status-{{ results.ssl_results.class }}" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
+                        <div class="result-content">
+                            <strong>SSL/TLS Certificate</strong>
+                            <small>{{ results.ssl_results.status }}</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>HTTP Security Headers</h2>
+                    {% for header in results.header_results %}
+                    <div class="result-item">
+                        <svg class="status-{{ header.class }}" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
+                        <div class="result-content">
+                            <strong>{{ header.name }}</strong>
+                            <small>{{ header.description }}</small>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+        
+        <a href="/" class="footer-link">← Perform a New Scan</a>
+    </div>
+</body>
+</html>
